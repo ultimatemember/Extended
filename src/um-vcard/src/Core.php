@@ -95,18 +95,39 @@ class Core {
 
 
 	/**
+	 * Get the WordPress Filesystem instance for writing the vCard file.
+	 *
+	 * The vCard is written to the user's uploads directory, so `WP_Filesystem_Direct` is always used.
+	 * `WP_Filesystem()` without credentials creates an FTPext/SSH2 instance without a connection on hosts
+	 * where the filesystem method is not "direct", which breaks writing the file.
+	 *
+	 * @return WP_Filesystem_Direct
+	 */
+	private function get_wp_filesystem() {
+		// Ultimate Member 2.15.0+.
+		if ( method_exists( UM()->common()->filesystem(), 'get_wp_filesystem' ) ) {
+			return UM()->common()->filesystem()::get_wp_filesystem();
+		}
+
+		global $wp_filesystem;
+		if ( $wp_filesystem instanceof WP_Filesystem_Direct ) {
+			return $wp_filesystem;
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+
+		return new WP_Filesystem_Direct( null );
+	}
+
+	/**
 	 * Generate VCard on profile update
 	 *
 	 * @param integer $user_id The current user's ID.
 	 */
 	public function generate( $user_id ) {
-
-		global $wp_filesystem;
-		// Initialize the WP filesystem, no more using 'file-put-contents' function.
-		if ( empty( $wp_filesystem ) ) {
-			require_once ABSPATH . '/wp-admin/includes/file.php';
-			WP_Filesystem();
-		}
+		$filesystem = $this->get_wp_filesystem();
 
 		um_fetch_user( $user_id );
 		$lastname   = um_user( 'last_name' );
@@ -230,7 +251,7 @@ class Core {
 		$content = str_replace( 'LOGO:data:' . $file_type . ';', 'LOGO;', $content );
 		$formatter->save( $user_dir );
 
-		if ( ! $wp_filesystem->put_contents( $user_dir . 'vcard.vcf', $content, 0644 ) ) {
+		if ( ! $filesystem->put_contents( $user_dir . 'vcard.vcf', $content, 0644 ) ) {
 			return wp_die( esc_attr__( 'Failed to overwrite vcard file', 'um-extended' ) );
 		}
 
