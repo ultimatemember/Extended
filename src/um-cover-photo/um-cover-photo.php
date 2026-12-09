@@ -3,7 +3,7 @@
  * Plugin Name: Ultimate Member - Enable Cover Photo in Register form
  * Plugin URI: http://ultimatemember.com/
  * Description: Enable users to upload their cover photo in Register form
- * Version: 1.0.3
+ * Version: 1.0.4
  * Author: Ultimate Member Ltd.
  * Author URI: https://ultimatemember.com
  * UM version: 2.6.12
