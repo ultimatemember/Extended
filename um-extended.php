@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'UM_IS_EXTENDED', true );
 define( 'UM_EXTENDED_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'UM_EXTENDED_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'UM_EXTENDED_VERSION', get_file_data( __FILE__, array( 'Version' => 'Version' ) )['Version'] );
 
 if ( ! function_exists( 'um_extended_loading_allowed' ) ) {
 	/**
@@ -211,3 +212,35 @@ function um_extended_plugin() {
 	return UM_Extended::instance();
 }
 um_extended_plugin();
+
+/**
+ * Schedules the rewrite rules flush on the plugin activation.
+ *
+ * Some modules (e.g. Profile Slug) register own rewrite rules. The flush is applied by Ultimate Member
+ * on the next non-AJAX `wp_loaded`, when all rules are registered.
+ *
+ * @since 2.0.6
+ */
+function um_extended_activation_hook() {
+	update_option( 'um_extended_version', UM_EXTENDED_VERSION );
+	UM()->rewrite()->reset_rules();
+}
+register_activation_hook( __FILE__, 'um_extended_activation_hook' );
+
+/**
+ * Schedules the rewrite rules flush once after the plugin files were updated.
+ *
+ * WordPress doesn't fire the activation hook on plugin update (the plugin is re-activated silently),
+ * so new or changed module rewrite rules would never be applied on existing sites until the permalinks are re-saved.
+ *
+ * @since 2.0.6
+ */
+function um_extended_maybe_version_upgrade() {
+	if ( UM_EXTENDED_VERSION === get_option( 'um_extended_version' ) ) {
+		return;
+	}
+
+	update_option( 'um_extended_version', UM_EXTENDED_VERSION );
+	UM()->rewrite()->reset_rules();
+}
+add_action( 'init', 'um_extended_maybe_version_upgrade', 1 );
