@@ -374,6 +374,8 @@ class UM_Extended_API {
 			} else {
 				$active_extensions[ $search_extension ] = $extensions['extensions'][ $search_extension ];
 				update_option( 'um_extended_active_extensions', $active_extensions );
+				// Modules can register own rewrite rules. Flush them on the next non-AJAX `wp_loaded`.
+				UM()->rewrite()->reset_rules();
 				return wp_send_json_success( __( 'Extension has been activated', 'um-extended' ) );
 			}
 		}
@@ -401,6 +403,8 @@ class UM_Extended_API {
 			if ( isset( $active_extensions[ $search_extension ] ) ) {
 				unset( $active_extensions[ $search_extension ] );
 				update_option( 'um_extended_active_extensions', $active_extensions );
+				// Modules can register own rewrite rules. Flush them on the next non-AJAX `wp_loaded`.
+				UM()->rewrite()->reset_rules();
 				return wp_send_json_success( __( 'Extension has been deactivated', 'um-extended' ) );
 			}
 		}
@@ -418,9 +422,11 @@ class UM_Extended_API {
 		$state = isset( $_REQUEST['state'] ) ?  $_REQUEST['state']: ''; //phpcs:ignore
 		if ( 'false' === $state ) {
 			update_option( 'um_extended_enable_active', true );
+			UM()->rewrite()->reset_rules();
 			return wp_send_json_success( __( 'All Active extensions have been enabled.', 'um-extended' ) );
 		} else {
 			delete_option( 'um_extended_enable_active' );
+			UM()->rewrite()->reset_rules();
 			return wp_send_json_success( __( 'All Active extensions have been disabled.', 'um-extended' ) );
 		}
 	}
