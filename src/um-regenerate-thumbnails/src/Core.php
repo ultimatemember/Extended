@@ -45,7 +45,7 @@ class Core {
 		?>
 
 		<div class="wrap">
-			<h2>Ultimate Member <sup style="font-size:15px"><?php echo esc_attr( ultimatemember_version ); ?></sup> - Regenerate Profile Photo Thumbnails</h2>
+			<h2>Ultimate Member <sup style="font-size:15px"><?php echo esc_attr( UM_VERSION ); ?></sup> - Regenerate Profile Photo Thumbnails</h2>
 
 			<br/>
 			<form method="post">

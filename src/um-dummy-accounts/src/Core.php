@@ -58,7 +58,7 @@ class Core {
 		?>
 
 		<div class="wrap">
-			<h2>Ultimate Member <sup style="font-size:15px"><?php echo esc_attr( ultimatemember_version ); ?></sup></h2>
+			<h2>Ultimate Member <sup style="font-size:15px"><?php echo esc_attr( UM_VERSION ); ?></sup></h2>
 			<h3>Generate Dummies</h3>
 
 			<?php
